@@ -8,6 +8,8 @@ import {
 } from "./application/check-for-updates.js";
 import { formatUpdates } from "./application/update-report.js";
 import { FileReleaseStore } from "./infrastructure/file-release-store.js";
+import type { FirmwareSource } from "./application/ports.js";
+import { LivtraSource } from "./infrastructure/livtra-source.js";
 import { JsonFileSource } from "./infrastructure/json-file-source.js";
 
 const example = fileURLToPath(
@@ -19,24 +21,27 @@ async function run() {
     options: {
       "source-file": { type: "string" },
       state: { type: "string", default: "state.json" },
+      livtra: { type: "boolean" },
       markdown: { type: "boolean" },
       help: { type: "boolean", short: "h" },
     },
   });
   if (values.help) {
     console.log(
-      "Radar de Firmware\nUso: radar-firmware [--source-file ARQUIVO] [--state ARQUIVO] [--markdown]",
+      "Radar de Firmware\nUso: radar-firmware [--source-file ARQUIVO] [--state ARQUIVO] [--markdown] [--livtra]",
     );
     return;
   }
-  const file = resolve(values["source-file"] ?? example);
   const state = resolve(values.state);
-  if (file === state)
-    throw new Error("O arquivo de fonte e o estado devem ser diferentes.");
-  const result = await checkForUpdates(
-    [new JsonFileSource("exemplo", file)],
-    new FileReleaseStore(state),
-  );
+  const sources: FirmwareSource[] = [];
+  if (values["source-file"] !== undefined || !values.livtra) {
+    const file = resolve(values["source-file"] ?? example);
+    if (file === state)
+      throw new Error("O arquivo de fonte e o estado devem ser diferentes.");
+    sources.push(new JsonFileSource("exemplo", file));
+  }
+  if (values.livtra) sources.push(new LivtraSource());
+  const result = await checkForUpdates(sources, new FileReleaseStore(state));
   for (const { sourceId, message } of result.failures)
     console.error(`Aviso [${sourceId}]: ${message}`);
   if (!result.checked)
