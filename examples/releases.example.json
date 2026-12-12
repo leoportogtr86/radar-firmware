@@ -1,0 +1,14 @@
+[
+  {
+    "sourceId": "exemplo",
+    "product": "Pedal de Exemplo",
+    "version": "1.0",
+    "notes": "Versão inicial simulada."
+  },
+  {
+    "sourceId": "exemplo",
+    "product": "Pedal de Exemplo",
+    "version": "1.1",
+    "notes": "Novo banco de presets simulado."
+  }
+]
