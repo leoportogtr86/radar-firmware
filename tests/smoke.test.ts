@@ -59,3 +59,12 @@ it("avisa sobre falha de fonte e não apaga o estado anterior", () => {
   expect(failed.stderr).toContain("Aviso [exemplo]");
   expect(readFileSync(state, "utf8")).toBe(before);
 });
+
+it("gera Markdown agrupado e sem repetir versões", () => {
+  const report = run("--markdown");
+  expect(report.status).toBe(0);
+  expect(report.stdout).toContain("# Radar de Firmware\n\n## Pedal de Exemplo");
+  expect(report.stdout.match(/^## Pedal de Exemplo$/gm)).toHaveLength(1);
+  expect(report.stdout).toContain("- **1\\.0**");
+  expect(run("--markdown").stdout).toBe("Nenhuma novidade de firmware.\n");
+});
